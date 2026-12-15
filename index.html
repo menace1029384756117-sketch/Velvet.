@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#170b11">
+<title>VELVET</title>
+
+<style>
+:root {
+  --bg:#170b11;
+  --panel:#24121b;
+  --panel2:#301923;
+  --accent:#9c526d;
+  --pink:#d6a0b2;
+  --text:#f4e9ed;
+  --muted:#a58d98;
+  --border:#402532;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ min-height:100vh;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:20px 18px 100px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{
+ width:42px;height:42px;border-radius:13px;
+ background:#54293b;display:grid;place-items:center;
+ color:#f4dce5;font-size:21px;
+}
+.brand h2{font-size:20px;letter-spacing:3px;margin:0}
+.brand small{color:var(--muted);font-size:10px;letter-spacing:2px}
+.icon-btn{
+ background:var(--panel);border:1px solid var(--border);
+ color:var(--pink);padding:11px;border-radius:12px;
+}
+.welcome{margin-bottom:27px}
+.welcome small{color:var(--pink);letter-spacing:2px}
+.welcome h1{font-size:34px;margin:10px 0 5px;font-weight:600}
+.welcome p{color:var(--muted);font-size:14px}
+.search{
+ width:100%;background:var(--panel);border:1px solid var(--border);
+ color:var(--text);padding:15px;border-radius:13px;outline:none;
+ margin-bottom:25px;
+}
+.search:focus,input:focus,textarea:focus{border-color:var(--accent)}
+.section-title{font-size:17px;margin:25px 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.tile{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:17px;padding:19px;text-align:left;color:var(--text);
+ min-height:125px;transition:.2s;
+}
+.tile:active{transform:scale(.97)}
+.tile .symbol{font-size:24px;margin-bottom:17px}
+.tile strong{display:block;font-size:15px}
+.tile small{color:var(--muted);display:block;margin-top:6px}
+.tile.wide{grid-column:span 2;min-height:100px}
+.recent{display:flex;flex-direction:column;gap:10px}
+.note-card{
+ background:var(--panel);border:1px solid var(--border);
+ padding:15px;border-radius:14px;display:flex;
+ justify-content:space-between;align-items:center;
+}
+.note-card small{color:var(--muted)}
+.page{display:none}
+.page.active{display:block}
+.back{
+ background:none;border:0;color:var(--pink);
+ padding:10px 0;font-size:14px;
+}
+.page h1{font-size:27px;margin:15px 0}
+.field{
+ width:100%;background:var(--panel);border:1px solid var(--border);
+ border-radius:12px;padding:14px;color:var(--text);
+ outline:none;margin:7px 0;
+}
+textarea.field{min-height:180px;resize:vertical}
+.primary{
+ background:#783b53;color:white;border:0;
+ border-radius:12px;padding:14px 18px;font-weight:600;
+}
+.secondary{
+ background:var(--panel2);color:var(--pink);
+ border:1px solid var(--border);border-radius:11px;padding:11px;
+}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.empty{
+ color:var(--muted);text-align:center;padding:35px 10px;
+ background:var(--panel);border-radius:15px;font-size:14px;
+}
+.calc{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:18px;padding:16px;
+}
+.display{
+ width:100%;height:90px;background:transparent;border:0;
+ color:var(--text);font-size:32px;text-align:right;
+ outline:none;padding:15px 5px;
+}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.keys button{
+ border:0;background:var(--panel2);color:var(--text);
+ border-radius:13px;padding:19px 5px;font-size:17px;
+}
+.keys button.operator{color:var(--pink);background:#482438}
+.keys button.equal{background:#85465f}
+.friend{
+ display:flex;align-items:center;gap:13px;
+ padding:14px;background:var(--panel);
+ border:1px solid var(--border);border-radius:14px;
+ margin-bottom:10px;
+}
+.avatar{
+ width:42px;height:42px;border-radius:50%;
+ background:#653449;display:grid;place-items:center;
+ color:#f4dce5;font-weight:bold;
+}
+.chatbox{
+ height:55vh;overflow-y:auto;background:var(--panel);
+ border-radius:15px;padding:15px;
+ display:flex;flex-direction:column;gap:10px;
+}
+.bubble{
+ max-width:80%;padding:12px 15px;
+ border-radius:15px;background:var(--panel2);
+ font-size:14px;align-self:flex-start;
+}
+.bubble.mine{align-self:flex-end;background:#70374f}
+.chat-input{display:flex;gap:8px;margin-top:12px}
+.chat-input input{flex:1;min-width:0}
+img.attachment{max-width:100%;max-height:220px;border-radius:10px}
+.bottom{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#201019f5;border-top:1px solid var(--border);
+ display:flex;justify-content:space-around;
+ padding:12px 5px calc(12px + env(safe-area-inset-bottom));
+ backdrop-filter:blur(15px);
+}
+.bottom button{
+ background:none;border:0;color:var(--muted);
+ display:flex;flex-direction:column;align-items:center;
+ gap:5px;font-size:11px;
+}
+.bottom button.active{color:var(--pink)}
+.bottom span{font-size:20px}
+.photo-preview{max-width:100%;max-height:200px;border-radius:12px}
+@media(min-width:650px){
+ .grid{grid-template-columns:repeat(4,1fr)}
+ .tile.wide{grid-column:span 2}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+<header>
+ <div class="brand">
+  <div class="logo">V</div>
+  <div><h2>VELVET</h2><small>YOUR PERSONAL SPACE</small></div>
+ </div>
+ <button class="icon-btn" onclick="showPage('home')">⌂</button>
+</header>
+
+<!-- HOME -->
+<section class="page active" id="home">
+ <div class="welcome">
+  <small>WELCOME BACK</small>
+  <h1>Your space.</h1>
+  <p>Keep your thoughts, ideas and people close.</p>
+ </div>
+
+ <input class="search" id="search" placeholder="⌕  Search your notes..." oninput="renderNotes()">
+
+ <h3 class="section-title">Workspace</h3>
+ <div class="grid">
+  <button class="tile" onclick="showPage('notes')">
+   <div class="symbol">▤</div><strong>My Notes</strong>
+   <small>Thoughts & ideas</small>
+  </button>
+  <button class="tile" onclick="showPage('calculator')">
+   <div class="symbol">＋</div><strong>Calculator</strong>
+   <small>Quick calculations</small>
+  </button>
+  <button class="tile" onclick="showPage('photos')">
+   <div class="symbol">▧</div><strong>Photos</strong>
+   <small>Capture memories</small>
+  </button>
+  <button class="tile" onclick="showPage('friends')">
+   <div class="symbol">♧</div><strong>Friends</strong>
+   <small>Your conversations</small>
+  </button>
+  <button class="tile wide" onclick="newNote()">
+   <div class="symbol">＋</div><strong>Create something new</strong>
+   <small>Start writing a note</small>
+  </button>
+ </div>
+
+ <h3 class="section-title">Recently opened</h3>
+ <div id="recent" class="recent"></div>
+</section>
+
+<!-- NOTES -->
+<section class="page" id="notes">
+ <button class="back" onclick="showPage('home')">← Back</button>
+ <h1>My Notes</h1>
+ <input class="field" placeholder="Search notes..." oninput="renderNotes(this.value)">
+ <div class="actions">
+  <button class="primary" onclick="newNote()">＋ New note</button>
+ </div>
+ <div id="noteList" class="recent"></div>
+</section>
+
+<!-- EDITOR -->
+<section class="page" id="editor">
+ <button class="back" onclick="showPage('notes')">← Notes</button>
+ <h1>Write something.</h1>
+ <input class="field" id="noteTitle" placeholder="Note title...">
+ <textarea class="field" id="noteBody" placeholder="Start writing here..."></textarea>
+ <div class="actions">
+  <label class="secondary">＋ Attach photo
+   <input type="file" accept="image/*" id="notePhoto" hidden onchange="attachNotePhoto(event)">
+  </label>
+ </div>
+ <div id="noteImage"></div>
+ <div class="actions">
+  <button class="primary" onclick="saveNote()">Save note</button>
+  <button class="secondary" onclick="showPage('notes')">Cancel</button>
+  <button class="secondary" onclick="deleteNote()">Delete</button>
+ </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="page" id="calculator">
+ <button class="back" onclick="showPage('home')">← Home</button>
+ <h1>Calculator</h1>
+ <div class="calc">
+  <input class="display" id="display" value="0" readonly>
+  <div class="keys">
+   <button onclick="clearCalc()">AC</button>
+   <button onclick="calcInput('(')">(</button>
+   <button onclick="calcInput(')')">)</button>
+   <button class="operator" onclick="calcInput('/')">÷</button>
+   <button onclick="calcInput('7')">7</button>
+   <button onclick="calcInput('8')">8</button>
+   <button onclick="calcInput('9')">9</button>
+   <button class="operator" onclick="calcInput('*')">×</button>
+   <button onclick="calcInput('4')">4</button>
+   <button onclick="calcInput('5')">5</button>
+   <button onclick="calcInput('6')">6</button>
+   <button class="operator" onclick="calcInput('-')">−</button>
+   <button onclick="calcInput('1')">1</button>
+   <button onclick="calcInput('2')">2</button>
+   <button onclick="calcInput('3')">3</button>
+   <button class="operator" onclick="calcInput('+')">+</button>
+   <button onclick="calcInput('0')">0</button>
+   <button onclick="calcInput('.')">.</button>
+   <button onclick="backspace()">⌫</button>
+   <button class="equal" onclick="calculate()">=</button>
+  </div>
+ </div>
+ <h3 class="section-title">Calculation history</h3>
+ <div id="history" class="recent"></div>
+</section>
+
+<!-- PHOTOS -->
+<section class="page" id="photos">
+ <button class="back" onclick="showPage('home')">← Home</button>
+ <h1>Photos</h1>
+ <p style="color:var(--muted)">Capture or choose a photo from your device.</p>
+ <div class="actions">
+  <label class="primary">Take a photo
+   <input type="file" accept="image/*" capture="environment" hidden onchange="savePhoto(event)">
+  </label>
+  <label class="secondary">Choose photo
+   <input type="file" accept="image/*" hidden onchange="savePhoto(event)">
+  </label>
+ </div>
+ <div id="photoGallery" class="grid"></div>
+</section>
+
+<!-- FRIENDS -->
+<section class="page" id="friends">
+ <button class="back" onclick="showPage('home')">← Home</button>
+ <h1>Friends</h1>
+ <p style="color:var(--muted)">Your people, all in one place.</p>
+ <input class="field" id="friendName" placeholder="Enter friend's name">
+ <button class="primary" onclick="addFriend()">＋ Add friend</button>
+ <div class="section-title">Your contacts</div>
+ <div id="friendList"></div>
+</section>
+
+<!-- CHAT -->
+<section class="page" id="chat">
+ <button class="back" onclick="showPage('friends')">← Friends</button>
+ <h1 id="chatName">Chat</h1>
+ <div class="chatbox" id="chatMessages"></div>
+ <div class="chat-input">
+  <input class="field" id="message" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()">
+  <button class="primary" onclick="sendMessage()">➤</button>
+ </div>
+</section>
+
+</div>
+
+<nav class="bottom">
+ <button class="active" onclick="showPage('home',this)"><span>⌂</span>Home</button>
+ <button onclick="showPage('notes',this)"><span>▤</span>Notes</button>
+ <button onclick="showPage('calculator',this)"><span>＋</span>Calculate</button>
+ <button onclick="showPage('photos',this)"><span>▧</span>Photos</button>
+ <button onclick="showPage('friends',this)"><span>♧</span>Friends</button>
+</nav>
+
+<script>
+const get = key => JSON.parse(localStorage.getItem(key)||'[]');
+const put = (key,data)=>localStorage.setItem(key,JSON.stringify(data));
+
+let notes=get('velvet_notes');
+let photos=get('velvet_photos');
+let friends=get('velvet_friends');
+let history=get('velvet_history');
+let editing=null, currentFriend=null, attachedImage='';
+
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ if(id==='notes')renderNotes();
+ if(id==='home')renderRecent();
+ if(id==='photos')renderPhotos();
+ if(id==='friends')renderFriends();
+ window.scrollTo(0,0);
+}
+
+function newNote(){
+ editing=null;attachedImage='';
+ document.getElementById('noteTitle').value='';
+ document.getElementById('noteBody').value='';
+ document.getElementById('noteImage').innerHTML='';
+ showPage('editor');
+}
+
+function editNote(id){
+ let n=notes.find(x=>x.id===id);
+ if(!n)return;
+ editing=id;attachedImage=n.image||'';
+ document.getElementById('noteTitle').value=n.title;
+ document.getElementById('noteBody').value=n.body;
+ document.getElementById('noteImage').innerHTML=attachedImage?'<img class="photo-preview" src="'+attachedImage+'">':'';
+ showPage('editor');
+}
+
+function saveNote(){
+ let title=document.getElementById('noteTitle').value.trim();
+ let body=document.getElementById('noteBody').value.trim();
+ if(!title&&!body)return alert('Write something first!');
+ let note={id:editing||Date.now(),title:title||'Untitled',body,image:attachedImage,date:new Date().toLocaleString()};
+ if(editing)notes=notes.map(n=>n.id===editing?note:n);
+ else notes.unshift(note);
+ put('velvet_notes',notes);
+ showPage('notes');
+ renderNotes();
+}
+
+function deleteNote(){
+ if(!editing)return showPage('notes');
+ if(!confirm('Delete this note?'))return;
+ notes=notes.filter(n=>n.id!==editing);
+ put('velvet_notes',notes);
+ showPage('notes');
+}
+
+function attachNotePhoto(e){
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ attachedImage=reader.result;
+ document.getElementById('noteImage').innerHTML='<img class="photo-preview" src="'+attachedImage+'">';
+ };
+ reader.readAsDataURL(f);
+}
+
+function renderNotes(query=''){
+ const q=query.toLowerCase();
+ let list=notes.filter(n=>(n.title+n.body).toLowerCase().includes(q));
+ document.getElementById('noteList').innerHTML=list.length?list.map(n=>`
+ <div class="note-card">
+ <div onclick="editNote(${n.id})" style="flex:1;cursor:pointer">
+ <strong>${escapeHTML(n.title)}</strong><br>
+ <small>${escapeHTML(n.body.slice(0,65))}</small>
+ </div><button class="secondary" onclick="editNote(${n.id})">Edit</button>
+ </div>`).join(''):'<div class="empty">No notes yet. Create your first note.</div>';
+}
+
+function renderRecent(){
+ document.getElementById('recent').innerHTML=notes.slice(0,3).map(n=>`
+ <div class="note-card" onclick="editNote(${n.id})">
+ <strong>${escapeHTML(n.title)}</strong><small>Open →</small>
+ </div>`).join('')||'<div class="empty">Your recent notes will appear here.</div>';
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Calculator: only evaluates basic arithmetic expressions.
+let expression='';
+function calcInput(v){
+ expression+=v;
+ document.getElementById('display').value=expression;
+}
+function clearCalc(){
+ expression='';
+ document.getElementById('display').value='0';
+}
+function backspace(){
+ expression=expression.slice(0,-1);
+ document.getElementById('display').value=expression||'0';
+}
+function calculate(){
+ try{
+ if(!expression||!/^[0-9+\-*/(). ]+$/.test(expression))throw Error();
+ let result=Function('"use strict";return ('+expression+')')();
+ if(!Number.isFinite(result))throw Error();
+ history.unshift(expression+' = '+result);
+ history=history.slice(0,30);
+ put('velvet_history',history);
+ document.getElementById('history').innerHTML=history.map(x=>'<div class="note-card">'+escapeHTML(x)+'</div>').join('');
+ expression=String(result);
+ document.getElementById('display').value=expression;
+ }catch(e){document.getElementById('display').value='Error';expression='';}
+}
+
+// Photos
+function savePhoto(e){
+ const f=e.target.files[0];if(!f)return;
+ if(f.size>2*1024*1024)return alert('Please choose an image under 2 MB.');
+ const r=new FileReader();
+ r.onload=()=>{
+ photos.unshift(r.result);
+ put('velvet_photos',photos);
+ renderPhotos();
+ };
+ r.readAsDataURL(f);
+ e.target.value='';
+}
+function renderPhotos(){
+ document.getElementById('photoGallery').innerHTML=photos.map((p,i)=>`
+ <div><img class="photo-preview" style="width:100%" src="${p}">
+ <button class="secondary" onclick="deletePhoto(${i})">Delete</button></div>`).join('')||'<div class="empty" style="grid-column:span 2">No photos yet.</div>';
+}
+function deletePhoto(i){
+ photos.splice(i,1);put('velvet_photos',photos);renderPhotos();
+}
+
+// Friends and local demo chats
+function addFriend(){
+ let name=document.getElementById('friendName').value.trim();
+ if(!name)return;
+ if(friends.some(f=>f.name.toLowerCase()===name.toLowerCase()))return alert('Friend already exists.');
+ friends.push({id:Date.now(),name,messages:[]});
+ put('velvet_friends',friends);
+ document.getElementById('friendName').value='';
+ renderFriends();
+}
+function renderFriends(){
+ document.getElementById('friendList').innerHTML=friends.map(f=>`
+ <div class="friend" onclick="openChat(${f.id})">
+ <div class="avatar">${escapeHTML(f.name[0].toUpperCase())}</div>
+ <div style="flex:1"><strong>${escapeHTML(f.name)}</strong><br><small style="color:var(--muted)">Open conversation</small></div>
+ <span style="color:var(--pink)">→</span></div>`).join('')||'<div class="empty">Add a friend to get started.</div>';
+}
+function openChat(id){
+ currentFriend=id;
+ let f=friends.find(x=>x.id===id);
+ document.getElementById('chatName').textContent=f.name;
+ renderChat();
+ showPage('chat');
+}
+function renderChat(){
+ let f=friends.find(x=>x.id===currentFriend);
+ document.getElementById('chatMessages').innerHTML=f.messages.map(m=>`
+ <div class="bubble ${m.mine?'mine':''}">${escapeHTML(m.text)}</div>`).join('')||'<div class="empty">Your conversation starts here.</div>';
+}
+function sendMessage(){
+ let input=document.getElementById('message');
+ let text=input.value.trim();if(!text)return;
+ let f=friends.find(x=>x.id===currentFriend);
+ f.messages.push({text,mine:true});
+ put('velvet_friends',friends);
+ input.value='';renderChat();
+}
+
+renderRecent();
+renderNotes();
+renderPhotos();
+renderFriends();
+</script>
+</body>
+</html>
